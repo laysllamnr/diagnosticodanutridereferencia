@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diagnóstico Gratuito – Nutri de Referência</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&family=Jost:wght@300;400;500;600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream:        #f9f5ef;
+      --cream-mid:    #f1e9dc;
+      --cream-border: #e2d5c3;
+      --brown-pale:   #c8a98a;
+      --brown:        #7a4f2e;
+      --brown-deep:   #3e2010;
+      --brown-ink:    #261409;
+      --gold:         #b08030;
+      --gold-light:   #cfa04e;
+      --gold-pale:    #ecddb8;
+      --white:        #ffffff;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--cream);
+      color: var(--brown-ink);
+      font-family: 'Jost', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background:
+        radial-gradient(ellipse 60% 35% at 80% 5%,  rgba(176,128,48,.09) 0%, transparent 60%),
+        radial-gradient(ellipse 45% 40% at 5%  90%, rgba(122,79,46,.07)  0%, transparent 60%);
+    }
+
+    /* ── GOLD TOP RULE ── */
+    .top-rule {
+      width: 100%; height: 2px;
+      background: linear-gradient(90deg,
+        var(--brown-deep) 0%,
+        var(--gold-light) 35%,
+        var(--gold) 50%,
+        var(--gold-light) 65%,
+        var(--brown-deep) 100%);
+    }
+
+    /* ── PAGE ── */
+    .page {
+      position: relative; z-index: 1;
+      max-width: 640px; margin: 0 auto;
+      padding: 60px 32px 96px;
+      display: flex; flex-direction: column; align-items: center;
+    }
+
+    /* ── LOGO MARK ── */
+    .logo-wrap {
+      margin-bottom: 44px;
+      animation: fadeDown .6s ease both;
+    }
+
+    /* Primary: real image */
+    .logo-img {
+      width: 120px; height: 120px;
+      border-radius: 50%;
+      object-fit: contain;
+      background: var(--brown-deep);
+      border: 1.5px solid var(--cream-border);
+      box-shadow: 0 4px 24px rgba(62,32,16,.13), 0 0 0 7px var(--cream-mid);
+      display: block;
+      padding: 10px;
+    }
+
+    /* Fallback monogram (shown when image fails) */
+    .logo-monogram {
+      display: none; /* JS reveals if image errors */
+      width: 120px; height: 120px; border-radius: 50%;
+      background: linear-gradient(150deg, var(--brown-deep) 0%, var(--brown) 100%);
+      border: 1.5px solid var(--cream-border);
+      box-shadow: 0 4px 24px rgba(62,32,16,.13), 0 0 0 7px var(--cream-mid);
+      flex-direction: column; align-items: center; justify-content: center;
+    }
+
+    .logo-mono-top {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 9px; font-style: italic; letter-spacing: .18em;
+      color: rgba(255,255,255,.6); line-height: 1; text-transform: uppercase;
+    }
+
+    .logo-mono-rule {
+      width: 30px; height: 1px; margin: 4px 0;
+      background: linear-gradient(90deg, transparent, var(--gold-light), transparent);
+    }
+
+    .logo-mono-main {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 23px; font-style: italic; font-weight: 600;
+      color: var(--white); line-height: 1;
+    }
+
+    .logo-mono-sub {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 8px; font-style: italic; letter-spacing: .22em;
+      color: rgba(255,255,255,.5); margin-top: 3px; text-transform: uppercase;
+    }
+
+    /* ── BADGE ── */
+    .badge {
+      display: inline-flex; align-items: center; gap: 10px;
+      border: 1px solid rgba(176,128,48,.4);
+      border-radius: 2px;
+      padding: 7px 22px;
+      font-family: 'Inter', sans-serif;
+      font-size: 9.5px; font-weight: 500;
+      letter-spacing: .22em; text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 36px;
+      animation: fadeDown .65s .06s ease both;
+    }
+
+    .badge-line { width: 20px; height: 1px; background: var(--gold); opacity: .45; }
+
+    /* ── HERO ── */
+    .hero {
+      width: 100%; position: relative;
+      display: flex; flex-direction: column; align-items: center;
+      margin-bottom: 52px;
+      animation: fadeDown .7s .1s ease both;
+    }
+
+    /* Concentric rings */
+    .ring {
+      position: absolute; border-radius: 50%;
+      border: 1px solid rgba(176,128,48,.1);
+      pointer-events: none; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+    }
+    .ring-1 { width: 310px; height: 310px; }
+    .ring-2 { width: 460px; height: 460px; border-color: rgba(176,128,48,.065); }
+    .ring-3 { width: 610px; height: 610px; border-color: rgba(176,128,48,.035); }
+
+    .hero-inner {
+      position: relative; z-index: 1;
+      display: flex; gap: 26px; align-items: flex-start; width: 100%;
+    }
+
+    /* Vertical gold separator */
+    .hero-vline {
+      flex-shrink: 0; width: 1px; align-self: stretch;
+      background: linear-gradient(180deg,
+        transparent 0%, var(--gold) 15%, var(--gold) 85%, transparent 100%);
+      opacity: .5; margin-top: 6px;
+    }
+
+    .hero-text { flex: 1; }
+
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.4rem, 6.5vw, 3.6rem);
+      font-weight: 700; line-height: 1.08;
+      color: var(--brown-ink); margin-bottom: 18px;
+    }
+
+    h1 em { font-style: italic; color: var(--gold); }
+
+    .subtitle {
+      font-family: 'Jost', sans-serif;
+      font-size: 14.5px; font-weight: 300;
+      line-height: 1.75; color: var(--brown);
+    }
+
+    /* ── ORNAMENT RULE ── */
+    .ornament-rule {
+      display: flex; align-items: center; gap: 14px;
+      width: 100%; max-width: 260px;
+      margin: 0 auto 44px;
+      animation: fadeIn .9s .2s ease both;
+    }
+    .o-line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--brown-pale)); }
+    .o-line.r { background: linear-gradient(90deg, var(--brown-pale), transparent); }
+    .o-mark { font-family: 'Cormorant Garamond', serif; font-size: 15px; color: var(--gold); font-style: italic; }
+
+    /* ── PDF PREVIEW CARD ── */
+    .preview-card {
+      width: 100%; background: var(--white);
+      border: 1px solid var(--cream-border); border-radius: 4px;
+      padding: 28px 30px;
+      display: flex; align-items: flex-start; gap: 24px;
+      margin-bottom: 36px;
+      box-shadow: 0 1px 0 var(--cream-border), 0 8px 32px rgba(62,32,16,.06);
+      animation: fadeUp .8s .28s ease both;
+      position: relative; overflow: hidden;
+    }
+
+    .preview-card::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px;
+      background: linear-gradient(180deg, var(--gold-light), var(--brown));
+    }
+
+    /* PDF icon block — pure CSS, no emoji */
+    .pdf-block {
+      flex-shrink: 0; width: 50px; height: 64px;
+      background: linear-gradient(150deg, var(--brown-deep) 0%, var(--brown) 100%);
+      border-radius: 3px;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 6px;
+      box-shadow: 0 4px 16px rgba(62,32,16,.2);
+      position: relative;
+    }
+
+    /* folded corner */
+    .pdf-block::after {
+      content: '';
+      position: absolute; top: 0; right: 0;
+      border-style: solid;
+      border-width: 0 9px 9px 0;
+      border-color: transparent var(--cream-mid) transparent transparent;
+    }
+
+    .pdf-block-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 8px; font-weight: 500;
+      letter-spacing: .18em; text-transform: uppercase;
+      color: rgba(255,255,255,.55);
+    }
+
+    .pdf-block-lines { display: flex; flex-direction: column; gap: 3px; }
+    .pdf-line { height: 1.5px; background: rgba(255,255,255,.2); border-radius: 1px; }
+    .pdf-line-long  { width: 24px; }
+    .pdf-line-short { width: 16px; }
+
+    .pdf-meta { flex: 1; }
+
+    .pdf-tag {
+      font-family: 'Inter', sans-serif;
+      font-size: 9.5px; font-weight: 500;
+      letter-spacing: .16em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 8px;
+    }
+
+    .pdf-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.2rem; font-weight: 600;
+      color: var(--brown-ink); line-height: 1.3; margin-bottom: 14px;
+    }
+
+    .pdf-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .pill {
+      border: 1px solid var(--cream-border); border-radius: 2px;
+      padding: 4px 12px;
+      font-family: 'Inter', sans-serif;
+      font-size: 10px; font-weight: 500; letter-spacing: .08em;
+      color: var(--brown);
+    }
+
+    /* ── FORM CARD ── */
+    .form-card {
+      width: 100%; background: var(--white);
+      border: 1px solid var(--cream-border); border-radius: 4px;
+      padding: 38px 34px 32px;
+      box-shadow: 0 8px 40px rgba(62,32,16,.07), 0 1px 0 var(--cream-border);
+      animation: fadeUp .8s .36s ease both; position: relative;
+    }
+
+    .form-card::before {
+      content: ''; position: absolute; top: 0; left: 34px; right: 34px; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-light), transparent);
+    }
+
+    .form-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem; font-weight: 600;
+      color: var(--brown-ink); text-align: center; margin-bottom: 5px;
+    }
+
+    .form-sub {
+      font-family: 'Inter', sans-serif;
+      font-size: 11.5px; font-weight: 400;
+      color: var(--brown-pale); text-align: center;
+      letter-spacing: .06em; margin-bottom: 30px;
+    }
+
+    .form-group { margin-bottom: 16px; }
+
+    .form-group label {
+      display: block;
+      font-family: 'Inter', sans-serif;
+      font-size: 10.5px; font-weight: 500;
+      letter-spacing: .1em; text-transform: uppercase;
+      color: var(--brown); margin-bottom: 8px;
+    }
+
+    .form-group input {
+      width: 100%;
+      background: var(--cream);
+      border: 1px solid var(--cream-border); border-radius: 3px;
+      padding: 14px 18px;
+      font-family: 'Jost', sans-serif; font-size: 15px; font-weight: 300;
+      color: var(--brown-ink); outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    .form-group input::placeholder { color: var(--brown-pale); opacity: .6; }
+
+    .form-group input:focus {
+      border-color: var(--gold); background: var(--white);
+      box-shadow: 0 0 0 3px rgba(176,128,48,.1);
+    }
+
+    .cta-btn {
+      width: 100%; margin-top: 10px; padding: 16px 24px;
+      background: linear-gradient(135deg, var(--brown-deep) 0%, var(--brown) 100%);
+      border: none; border-radius: 3px;
+      font-family: 'Inter', sans-serif;
+      font-size: 11px; font-weight: 600;
+      letter-spacing: .18em; text-transform: uppercase;
+      color: var(--white); cursor: pointer;
+      position: relative; overflow: hidden;
+      transition: transform .2s, box-shadow .2s;
+      box-shadow: 0 6px 24px rgba(62,32,16,.25);
+    }
+
+    .cta-btn::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(255,255,255,.1) 0%, transparent 100%);
+      opacity: 0; transition: opacity .2s;
+    }
+
+    .cta-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(62,32,16,.32); }
+    .cta-btn:hover::after { opacity: 1; }
+    .cta-btn:active { transform: translateY(0); }
+
+    .trust-row {
+      display: flex; justify-content: center; gap: 28px;
+      margin-top: 22px; flex-wrap: wrap;
+    }
+
+    .trust-item {
+      display: flex; align-items: center; gap: 7px;
+      font-family: 'Inter', sans-serif;
+      font-size: 10.5px; color: var(--brown-pale); letter-spacing: .05em;
+    }
+
+    .trust-dot {
+      width: 3px; height: 3px; border-radius: 50%;
+      background: var(--gold); opacity: .65;
+    }
+
+    /* ── TESTIMONIALS ── */
+    .testimonials-section {
+      width: 100%; margin-top: 64px;
+      animation: fadeUp .8s .5s ease both;
+    }
+
+    .section-label {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 10px; margin-bottom: 32px;
+    }
+
+    .section-eyebrow {
+      font-family: 'Inter', sans-serif;
+      font-size: 9.5px; font-weight: 500;
+      letter-spacing: .26em; text-transform: uppercase; color: var(--gold);
+    }
+
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.7rem; font-weight: 600;
+      color: var(--brown-ink); text-align: center;
+    }
+
+    .testimonials-grid { display: flex; flex-direction: column; gap: 14px; }
+
+    .tcard {
+      background: var(--white);
+      border: 1px solid var(--cream-border); border-radius: 4px;
+      padding: 28px 28px 22px; position: relative;
+      box-shadow: 0 2px 16px rgba(62,32,16,.04);
+      transition: box-shadow .25s, transform .25s;
+    }
+
+    .tcard:hover {
+      box-shadow: 0 6px 28px rgba(62,32,16,.09);
+      transform: translateY(-2px);
+    }
+
+    .tcard::before {
+      content: ''; position: absolute; top: 0; left: 32px; right: 32px; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(176,128,48,.4), transparent);
+    }
+
+    .tcard-quote {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 48px; line-height: 1; color: var(--gold-pale);
+      position: absolute; top: 10px; left: 22px; user-select: none;
+    }
+
+    .tcard-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.08rem; font-style: italic; font-weight: 400;
+      line-height: 1.8; color: var(--brown);
+      margin-bottom: 20px; padding-top: 6px;
+    }
+
+    .tcard-rule {
+      width: 28px; height: 1px;
+      background: var(--gold-light); opacity: .6; margin-bottom: 14px;
+    }
+
+    .tcard-author { display: flex; align-items: center; gap: 12px; }
+
+    /* Avatar: monogram circle, no emoji */
+    .tcard-avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold-light), var(--brown));
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 15px; font-weight: 700; color: var(--white); flex-shrink: 0;
+    }
+
+    .tcard-name {
+      font-family: 'Jost', sans-serif;
+      font-size: 13px; font-weight: 500; color: var(--brown-ink);
+    }
+
+    .tcard-role {
+      font-family: 'Inter', sans-serif;
+      font-size: 10.5px; color: var(--brown-pale); margin-top: 2px;
+    }
+
+    /* ── ABOUT STRIP ── */
+    .about-strip {
+      width: 100%; margin-top: 48px;
+      background: linear-gradient(135deg, var(--brown-deep) 0%, var(--brown) 100%);
+      border-radius: 4px; padding: 28px 30px;
+      display: flex; align-items: center; gap: 22px;
+      box-shadow: 0 10px 36px rgba(62,32,16,.18);
+      animation: fadeUp .8s .6s ease both;
+      position: relative; overflow: hidden;
+    }
+
+    .about-strip::before {
+      content: ''; position: absolute; top: 0; left: 30px; right: 30px; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(207,160,78,.5), transparent);
+    }
+
+    .about-strip::after {
+      content: ''; position: absolute; right: -40px; top: 50%;
+      transform: translateY(-50%);
+      width: 160px; height: 160px; border-radius: 50%;
+      border: 1px solid rgba(207,160,78,.13); pointer-events: none;
+    }
+
+    /* About avatar: real image cropped, or CSS monogram */
+    .about-avatar-wrap {
+      flex-shrink: 0; width: 52px; height: 52px;
+      border-radius: 50%; position: relative;
+      border: 1.5px solid rgba(207,160,78,.4);
+    }
+
+    .about-logo {
+      width: 100%; height: 100%; border-radius: 50%; object-fit: cover;
+      display: block;
+    }
+
+    .about-monogram {
+      display: none; /* shown via JS if image fails */
+      width: 100%; height: 100%; border-radius: 50%;
+      background: rgba(255,255,255,.1);
+      align-items: center; justify-content: center;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px; font-style: italic; font-weight: 600;
+      color: rgba(255,255,255,.85);
+    }
+
+    .about-text { flex: 1; position: relative; z-index: 1; }
+
+    .about-name {
+      font-family: 'Jost', sans-serif;
+      font-size: 14.5px; font-weight: 500; color: var(--white); margin-bottom: 4px;
+    }
+
+    .about-desc {
+      font-family: 'Inter', sans-serif;
+      font-size: 12px; font-weight: 300;
+      color: rgba(255,255,255,.58); line-height: 1.6;
+    }
+
+    /* ── SUCCESS STATE ── */
+    .success-state {
+      display: none; flex-direction: column;
+      align-items: center; text-align: center; gap: 20px; padding: 52px 0;
+      animation: fadeUp .6s ease both;
+    }
+
+    .success-ring {
+      width: 72px; height: 72px; border-radius: 50%;
+      border: 1px solid var(--gold-light);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 0 8px rgba(176,128,48,.08), 0 10px 32px rgba(176,128,48,.2);
+    }
+
+    .success-checkmark {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 28px; color: var(--gold); font-style: italic;
+    }
+
+    .success-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.1rem; font-weight: 600; color: var(--brown-ink);
+    }
+
+    .success-sub {
+      font-family: 'Jost', sans-serif;
+      font-size: 14px; font-weight: 300;
+      color: var(--brown); max-width: 360px; line-height: 1.75;
+    }
+
+    .download-btn {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--brown-deep) 0%, var(--brown) 100%);
+      border: none; border-radius: 3px; padding: 15px 40px;
+      font-family: 'Inter', sans-serif;
+      font-size: 11px; font-weight: 600;
+      letter-spacing: .18em; text-transform: uppercase;
+      color: var(--white); text-decoration: none;
+      box-shadow: 0 6px 24px rgba(62,32,16,.25);
+      transition: transform .2s, box-shadow .2s;
+    }
+
+    .download-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(62,32,16,.32); }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      font-family: 'Inter', sans-serif;
+      font-size: 10.5px; color: var(--brown-pale); opacity: .45;
+      margin-top: 64px; letter-spacing: .07em;
+      animation: fadeIn 1s .9s ease both;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeDown {
+      from { opacity:0; transform:translateY(-12px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(16px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+
+    /* ── BRIDGE PROOF ── */
+    .bridge-proof {
+      width: 100%;
+      text-align: center;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.05rem; font-style: italic; font-weight: 400;
+      color: var(--brown); line-height: 1.65;
+      padding: 20px 24px;
+      border-top: 1px solid var(--cream-border);
+      border-bottom: 1px solid var(--cream-border);
+      margin-bottom: 28px;
+      position: relative;
+    }
+
+    .bridge-proof::before,
+    .bridge-proof::after {
+      content: '';
+      position: absolute; left: 50%; transform: translateX(-50%);
+      width: 32px; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-light), transparent);
+    }
+    .bridge-proof::before { top: -1px; }
+    .bridge-proof::after  { bottom: -1px; }
+
+    @media (max-width: 500px) {
+      .page { padding: 44px 20px 72px; }
+      h1 { font-size: 2.2rem; }
+      .form-card { padding: 28px 20px; }
+      .hero-inner { gap: 18px; }
+      .about-strip { flex-direction: column; text-align: center; }
+      .ring-1, .ring-2, .ring-3 { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="top-rule"></div>
+
+<div class="page">
+
+  <!-- LOGO -->
+  <div class="logo-wrap">
+    <img
+      id="logo-img"
+      class="logo-img"
+      src="logo.png"
+      alt="Nutri de Referência"
+      onerror="this.style.display='none'; document.getElementById('logo-mono').style.display='flex';"
+    />
+    <div id="logo-mono" class="logo-monogram" style="display:none; flex-direction:column; align-items:center; justify-content:center;">
+      <span class="logo-mono-top">Nutri de</span>
+      <div class="logo-mono-rule"></div>
+      <span class="logo-mono-main">NR</span>
+      <span class="logo-mono-sub">Referência</span>
+    </div>
+  </div>
+
+  <!-- BADGE -->
+  <div class="badge">
+    <span class="badge-line"></span>
+    Diagnóstico Gratuito
+    <span class="badge-line"></span>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="ring ring-1"></div>
+    <div class="ring ring-2"></div>
+    <div class="ring ring-3"></div>
+
+    <div class="hero-inner">
+      <div class="hero-vline"></div>
+      <div class="hero-text">
+        <h1>Você é boa.<br/><em>Mas ninguém<br/>sabe que você<br/>existe.</em></h1>
+        <p class="subtitle">
+          Você estuda, se dedica e entrega resultado. Enquanto isso, colegas com menos preparo aparecem mais, cobram mais e lotam a agenda. O problema não é o seu conhecimento. É que ninguém consegue enxergar o que você vale.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ORNAMENT -->
+  <div class="ornament-rule">
+    <div class="o-line"></div>
+    <span class="o-mark">✦</span>
+    <div class="o-line r"></div>
+  </div>
+
+  <!-- PDF CARD -->
+  <div class="preview-card">
+    <div class="pdf-block">
+      <div class="pdf-block-lines">
+        <div class="pdf-line pdf-line-long"></div>
+        <div class="pdf-line pdf-line-short"></div>
+        <div class="pdf-line pdf-line-long"></div>
+        <div class="pdf-line pdf-line-short"></div>
+      </div>
+      <span class="pdf-block-label">PDF</span>
+    </div>
+    <div class="pdf-meta">
+      <p class="pdf-tag">Material Exclusivo · Acesso Gratuito</p>
+      <p class="pdf-title">Checklist: O que está impedindo o Instagram de mostrar o quanto você vale?</p>
+      <div class="pdf-pills">
+        <span class="pill">Sua bio converte?</span>
+        <span class="pill">Seu conteúdo gera consulta?</span>
+        <span class="pill">Seu direct fecha pacientes?</span>
+        <span class="pill">Seu perfil transmite autoridade?</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SOCIAL PROOF BRIDGE -->
+  <div class="bridge-proof">
+    A nutricionista que não é vista não tem problema de conhecimento. Tem problema de posicionamento. E esse diagnóstico foi criado exatamente para mostrar onde está essa falha.
+  </div>
+
+  <!-- FORM -->
+  <div id="form-wrapper" style="width:100%">
+    <div class="form-card">
+      <p class="form-heading">Descubra onde você está sendo invisível</p>
+      <p class="form-sub">Gratuito · Sem compromisso · Menos de 5 minutos</p>
+
+      <form id="lead-form" name="leads" method="POST" data-netlify="true" onsubmit="handleSubmit(event)" novalidate>
+        <input type="hidden" name="form-name" value="leads" />
+        <div class="form-group">
+          <label for="name">Nome</label>
+          <input type="text" id="name" name="name"
+            placeholder="Como posso te chamar?"
+            autocomplete="given-name" required />
+        </div>
+
+        <div class="form-group">
+          <label for="phone">WhatsApp</label>
+          <input type="tel" id="phone" name="phone"
+            placeholder="(00) 00000-0000"
+            autocomplete="tel" required />
+        </div>
+
+        <button type="submit" class="cta-btn">
+          Quero entender por que não sou vista
+        </button>
+      </form>
+
+      <div class="trust-row">
+        <span class="trust-item"><span class="trust-dot"></span>100% seguro</span>
+        <span class="trust-item"><span class="trust-dot"></span>Sem spam</span>
+        <span class="trust-item"><span class="trust-dot"></span>Disponível por tempo limitado</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUCCESS -->
+  <div class="success-state" id="success-state">
+    <div class="success-ring">
+      <span class="success-checkmark">✓</span>
+    </div>
+    <h2 class="success-title">Perfeito, <span id="success-name"></span></h2>
+    <p class="success-sub">
+      Seu diagnóstico está pronto. Leia com honestidade e você vai entender exatamente por que seu valor ainda não está sendo visto.
+    </p>
+    <a href="https://drive.google.com/file/d/1knlAVJVqMYbevGYm1vFzCVJa9YTn71lv/view?usp=drivesdk"
+       class="download-btn" target="_blank" rel="noopener">
+      Acessar meu diagnóstico
+    </a>
+  </div>
+
+  <!-- TESTIMONIALS -->
+  <div class="testimonials-section">
+    <div class="section-label">
+      <span class="section-eyebrow">Resultados Reais</span>
+      <h2 class="section-title">O que dizem as nutricionistas</h2>
+    </div>
+
+    <div class="testimonials-grid">
+
+      <div class="tcard">
+        <span class="tcard-quote">"</span>
+        <p class="tcard-text">
+          Eu sabia que era boa profissional. Mas ficava me perguntando por que colegas com menos experiência apareciam mais do que eu. O diagnóstico me mostrou que não era questão de talento. Era questão de como eu estava me posicionando.
+        </p>
+        <div class="tcard-rule"></div>
+        <div class="tcard-author">
+          <div class="tcard-avatar">A</div>
+          <div>
+            <p class="tcard-name">Ana Paula M.</p>
+            <p class="tcard-role">Nutricionista clínica · São Paulo</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tcard">
+        <span class="tcard-quote">"</span>
+        <p class="tcard-text">
+          A parte mais difícil era não saber o que estava errado. Eu fazia tudo o que via nos tutoriais e mesmo assim parecia invisível. Quando entendi onde estava o problema, foi como acender uma luz num quarto escuro.
+        </p>
+        <div class="tcard-rule"></div>
+        <div class="tcard-author">
+          <div class="tcard-avatar">G</div>
+          <div>
+            <p class="tcard-name">Gabriella S.</p>
+            <p class="tcard-role">Nutricionista comportamental · Belo Horizonte</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tcard">
+        <span class="tcard-quote">"</span>
+        <p class="tcard-text">
+          Ainda estou na graduação e já sentia que meu perfil não transmitia o que eu era de verdade. Depois do diagnóstico, percebi que não era insegurança minha. Era falta de direção. Isso fez toda a diferença.
+        </p>
+        <div class="tcard-rule"></div>
+        <div class="tcard-author">
+          <div class="tcard-avatar">J</div>
+          <div>
+            <p class="tcard-name">Júlia F.</p>
+            <p class="tcard-role">Estudante de nutrição · Recife</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ABOUT -->
+  <div class="about-strip">
+    <div class="about-avatar-wrap">
+      <img
+        id="about-img"
+        class="about-logo"
+        src="logo.png"
+        alt="Layslla Azevedo"
+        onerror="this.style.display='none'; document.getElementById('about-mono').style.display='flex';"
+      />
+      <div id="about-mono" class="about-monogram" style="display:none;">L</div>
+    </div>
+    <div class="about-text">
+      <p class="about-name">Layslla Azevedo</p>
+      <p class="about-desc">Nutricionista há 8 anos. Viveu na própria pele a frustração de ser competente e não ser vista. Criou a Mentoria Nutri de Referência porque entendeu que o problema nunca foi falta de conhecimento. Foi falta de posicionamento.</p>
+    </div>
+  </div>
+
+  <footer>
+    2026 · Nutri de Referência · Material exclusivo e protegido · Todos os direitos reservados
+  </footer>
+
+</div>
+
+<script>
+  /* Phone mask */
+  document.getElementById('phone').addEventListener('input', function(e) {
+    let v = e.target.value.replace(/\D/g, '');
+    if (v.length > 11) v = v.slice(0, 11);
+    if (v.length > 6)      v = `(${v.slice(0,2)}) ${v.slice(2,7)}-${v.slice(7)}`;
+    else if (v.length > 2) v = `(${v.slice(0,2)}) ${v.slice(2)}`;
+    else if (v.length > 0) v = `(${v}`;
+    e.target.value = v;
+  });
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    const name  = document.getElementById('name').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    if (!name)  { highlight(document.getElementById('name'));  return; }
+    if (!phone) { highlight(document.getElementById('phone')); return; }
+
+    const btn = document.querySelector('.cta-btn');
+    btn.textContent = 'Aguarde...';
+    btn.disabled = true;
+
+    /* Envia os dados para a Netlify */
+    const form = document.getElementById('lead-form');
+    const formData = new FormData(form);
+
+    fetch('/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams(formData).toString()
+    })
+    .then(() => {
+      document.getElementById('form-wrapper').style.display = 'none';
+      const success = document.getElementById('success-state');
+      document.getElementById('success-name').textContent = name.split(' ')[0];
+      success.style.display = 'flex';
+      success.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    })
+    .catch(() => {
+      /* Se falhar o envio, ainda mostra o sucesso para não travar a experiência */
+      document.getElementById('form-wrapper').style.display = 'none';
+      const success = document.getElementById('success-state');
+      document.getElementById('success-name').textContent = name.split(' ')[0];
+      success.style.display = 'flex';
+      success.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  }
+
+  function highlight(el) {
+    el.style.borderColor = '#9b3333';
+    el.style.boxShadow   = '0 0 0 3px rgba(155,51,51,.1)';
+    el.focus();
+    setTimeout(() => { el.style.borderColor = ''; el.style.boxShadow = ''; }, 1400);
+  }
+</script>
+</body>
+</html>
